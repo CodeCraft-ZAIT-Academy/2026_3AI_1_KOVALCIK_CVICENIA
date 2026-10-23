@@ -54,3 +54,36 @@ mat-panel-title {
   color: #64748b;
   font-style: italic;
 }
+
+.stats {
+  text-align: center;
+  margin: 0 0 1rem;
+  opacity: 0.75;
+}
+
+.filter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pages,
+.page-size {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 0.75rem;
+}
+
+.pages button,
+.page-size button {
+  min-width: 2.5rem;
+}
+
+.active {
+  background-color: var(--ink);
+  --mat-button-text-label-text-color: var(--paper);
+  --mat-button-outlined-label-text-color: var(--paper);
+}
