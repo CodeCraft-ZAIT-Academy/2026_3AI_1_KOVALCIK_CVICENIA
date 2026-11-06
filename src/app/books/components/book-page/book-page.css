@@ -1,0 +1,51 @@
+:host {
+  display: block;
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.book-page {
+  margin-top: 1rem;
+  border-left: 6px solid var(--ink);
+  font-family: var(--font-body);
+}
+
+.book-page.unavailable {
+  opacity: 0.75;
+}
+
+.book-page.favorite {
+  background-color: #fdf3e1;
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+mat-card-title {
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  line-height: 1.2;
+}
+
+mat-card-subtitle {
+  font-style: italic;
+}
+
+.status {
+  margin: 1rem 0 0.5rem;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.favorite-icon {
+  color: var(--accent);
+  font-variation-settings: 'FILL' 1;
+}
+
+.missing {
+  margin-top: 2rem;
+  text-align: center;
+  font-style: italic;
+  color: #64748b;
+}
