@@ -13,6 +13,8 @@ import { BookService } from '../../../books/book.service';
 })
 export class AdminBooks {
   private bookService = inject(BookService);
+  readonly loading = this.bookService.loading;
+  readonly loadError = this.bookService.loadError;
   readonly books = this.bookService.books;
   readonly confirmingDeleteId = signal<number | undefined>(undefined);
 

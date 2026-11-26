@@ -76,3 +76,9 @@ h2 {
   --mat-button-text-label-text-color: var(--paper);
   --mat-button-outlined-label-text-color: var(--paper);
 }
+
+.error {
+  text-align: center;
+  color: #b91c1c;
+  font-weight: 500;
+}

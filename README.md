@@ -12,6 +12,16 @@ ng serve
 
 Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
 
+## JSON Server (API)
+
+Knihy sa načítavajú zo súboru `db.json` cez JSON Server. Pred spustením aplikácie spusti v druhom termináli:
+
+```bash
+npm run api
+```
+
+API beží na `http://localhost:3000/books`. Obľúbené knihy sa ukladajú do `localStorage` prehliadača (kľúč `favoriteBookIds`).
+
 ## Code scaffolding
 
 Angular CLI includes powerful code scaffolding tools. To generate a new component, run:

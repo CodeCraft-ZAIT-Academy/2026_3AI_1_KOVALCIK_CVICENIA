@@ -1,61 +1,42 @@
-import { Injectable, signal, computed } from '@angular/core';
+import { Injectable, signal, computed, inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { Book } from './book';
-import { generateBooks } from './book-generator';
+import { BookApiService } from './book-api.service';
 
 @Injectable({ providedIn: 'root' })
 export class BookService {
-  private readonly myBooks: Book[] = [
-    {
-      id: 1,
-      title: 'Hobit',
-      author: 'J. R. R. Tolkien',
-      year: 1937,
-      available: true,
-      genre: 'Fantasy',
-      rating: 5,
-      pages: 310,
-      favorite: false
-    },
-    {
-      id: 2,
-      title: '1984',
-      author: 'George Orwell',
-      year: 1949,
-      available: false,
-      genre: 'Dystopia',
-      rating: 5,
-      pages: 328,
-      favorite: false
-    },
-    {
-      id: 3,
-      title: 'Malý princ',
-      author: 'Antoine de Saint-Exupéry',
-      year: 1943,
-      available: true,
-      genre: 'Fiction',
-      rating: 4,
-      pages: 96,
-      favorite: false
-    }
-  ];
+  private readonly bookApi = inject(BookApiService);
+  private readonly platformId = inject(PLATFORM_ID);
 
   readonly maxBorrowed: number = 10;
+  readonly loading = signal(true);
+  readonly loadError = signal('');
 
-  private readonly _books = signal<Book[]>(
-    this.limitBorrowed(this.myBooks.concat(generateBooks(40, 4)))
-  );
+  private readonly favoritesKey = 'favoriteBookIds';
+
+  private readonly _books = signal<Book[]>([]);
   readonly books = this._books.asReadonly();
 
   readonly borrowedBooks = computed(() =>
     this.books().filter(book => !book.available)
   );
-  readonly availableBooks = computed(() =>
-    this.books().filter(book => book.available)
-  );
-  readonly favoriteBooks = computed(() =>
-    this.books().filter(book => book.favorite)
-  );
+
+  constructor() {
+    // knihy načítavame iba v prehliadači, nie pri SSR / prerenderovaní
+    if (!isPlatformBrowser(this.platformId)) return;
+
+    this.bookApi.getBooks().subscribe({
+      next: books => {
+        this._books.set(this.limitBorrowed(this.applySavedFavorites(books)));
+        this.loading.set(false);
+      },
+      error: error => {
+        console.error('Načítanie kníh zo servera zlyhalo:', error);
+        this.loadError.set('Knihy sa nepodarilo načítať. Skontroluj, či JSON Server beží.');
+        this.loading.set(false);
+      }
+    });
+  }
 
   limitBorrowed(books: Book[]): Book[] {
     let borrowedCount = 0;
@@ -73,6 +54,32 @@ export class BookService {
 
       return book;
     });
+  }
+
+  private loadFavoriteIds(): number[] {
+    if (!isPlatformBrowser(this.platformId)) return [];
+
+    const saved = localStorage.getItem(this.favoritesKey);
+    if (!saved) return [];
+
+    try {
+      const ids = JSON.parse(saved);
+      return Array.isArray(ids) ? ids : [];
+    } catch {
+      return [];
+    }
+  }
+
+  private saveFavoriteIds(): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+
+    const ids = this.books().filter(book => book.favorite).map(book => book.id);
+    localStorage.setItem(this.favoritesKey, JSON.stringify(ids));
+  }
+
+  private applySavedFavorites(books: Book[]): Book[] {
+    const ids = this.loadFavoriteIds();
+    return books.map(book => ({ ...book, favorite: ids.includes(book.id) }));
   }
 
   getBooks(): Book[] {
@@ -100,6 +107,7 @@ export class BookService {
     this._books.update(books =>
       books.filter(book => book.id !== id)
     );
+    this.saveFavoriteIds();
   }
 
   borrowBook(id: number): boolean {
@@ -123,40 +131,22 @@ export class BookService {
       books.map(book => book.id === id
         ? { ...book, favorite: !book.favorite } : book)
     );
+    this.saveFavoriteIds();
   }
 
-  getFilteredBooks(
-    searchText: string,
-    availability: string,
-    sortBy: string
-  ): Book[] {
-    const text = searchText.trim().toLowerCase();
-
-    let result = this.books().filter(book =>
-      book.title.toLowerCase().includes(text) ||
-      book.author.toLowerCase().includes(text)
-    );
-
-    if (availability === 'available') {
-      result = result.filter(book => book.available);
-    } else if (availability === 'borrowed') {
-      result = result.filter(book => !book.available);
-    }
+  getSortedBooks(sortBy: string): Book[] {
+    const result = [...this.books()];
 
     switch (sortBy) {
       case 'title':
-        result = [...result].sort((a, b) =>
-          a.title.localeCompare(b.title));
-        break;
+        return result.sort((a, b) => a.title.localeCompare(b.title));
       case 'year':
-        result = [...result].sort((a, b) => b.year - a.year);
-        break;
+        return result.sort((a, b) => b.year - a.year);
       case 'rating':
-        result = [...result].sort((a, b) => b.rating - a.rating);
-        break;
+        return result.sort((a, b) => b.rating - a.rating);
+      default:
+        return result;
     }
-
-    return result;
   }
 
   getTotalBooksCount(): number {
@@ -171,13 +161,5 @@ export class BookService {
     const book = this.getBookById(id);
     return !!book && book.available &&
       this.borrowedBooks().length < this.maxBorrowed;
-  }
-
-  countAvailableBooks(): number {
-    return this.books().filter(book => book.available).length;
-  }
-
-  countFavoriteBooks(): number {
-    return this.books().filter(book => book.favorite).length;
   }
 }

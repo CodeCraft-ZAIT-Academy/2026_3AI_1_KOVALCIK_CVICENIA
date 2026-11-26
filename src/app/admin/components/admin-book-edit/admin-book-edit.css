@@ -17,3 +17,9 @@ h1 {
   font-style: italic;
   color: #64748b;
 }
+
+.error {
+  text-align: center;
+  color: #b91c1c;
+  font-weight: 500;
+}

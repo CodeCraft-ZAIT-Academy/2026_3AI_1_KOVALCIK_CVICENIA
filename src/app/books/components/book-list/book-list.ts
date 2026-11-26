@@ -9,11 +9,13 @@ import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { BookCard } from '../book-card/book-card';
 import { Book } from '../../book';
 import { BookService } from '../../book.service';
+import { BookFilterPipe } from '../../book-filter-pipe';
 
 @Component({
   selector: 'app-book-list',
   imports: [
     BookCard,
+    BookFilterPipe,
     FormsModule,
     MatButtonModule,
     MatIconModule,
@@ -22,14 +24,17 @@ import { BookService } from '../../book.service';
     MatSelectModule,
     MatButtonToggleModule
   ],
+  providers: [BookFilterPipe],
   templateUrl: './book-list.html',
   styleUrl: './book-list.css'
 })
 export class BookList {
 
   private bookService = inject(BookService);
+  private bookFilter = inject(BookFilterPipe);
   readonly books = this.bookService.books;
-  readonly availableBooks = this.bookService.availableBooks;
+  readonly loading = this.bookService.loading;
+  readonly loadError = this.bookService.loadError;
 
   readonly totalBooks = computed(() => this.books().length);
 
@@ -38,12 +43,14 @@ export class BookList {
   readonly sortBy = signal('none');
   readonly favoritesOnly = signal(false);
 
-  readonly visibleBooks = computed(() => {
-    const list = this.bookService.getFilteredBooks(
-      this.searchText(), this.availability(), this.sortBy()
-    );
-    return this.favoritesOnly() ? list.filter(b => b.favorite) : list;
-  });
+  readonly visibleBooks = computed(() =>
+    this.bookFilter.transform(
+      this.bookService.getSortedBooks(this.sortBy()),
+      this.searchText(),
+      this.availability(),
+      this.favoritesOnly()
+    )
+  );
 
   clearSearch(): void {
     this.searchText.set('');

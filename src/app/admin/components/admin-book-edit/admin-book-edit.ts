@@ -13,6 +13,8 @@ import { BookForm } from '../../../books/components/book-form/book-form';
 })
 export class AdminBookEdit {
   private bookService = inject(BookService);
+  readonly loading = this.bookService.loading;
+  readonly loadError = this.bookService.loadError;
   private router = inject(Router);
 
   id = input<string>();

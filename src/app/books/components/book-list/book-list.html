@@ -1,6 +1,11 @@
 <section>
   <h2>Zoznam kníh</h2>
-  <p class="stats">Všetkých kníh: {{ totalBooks() }} · Dostupných: {{ availableBooks().length }}</p>
+
+  <p class="stats">
+    Všetkých kníh: {{ totalBooks() }}
+    · Dostupných: {{ (books() | bookFilter: '' : 'available').length }}
+    · Obľúbených: {{ (books() | bookFilter: '' : 'all' : true).length }}
+  </p>
 
   <div class="toolbar">
     <mat-form-field class="search">
@@ -60,7 +65,11 @@
       (favoriteToggled)="toggleFavorite(book)"
     ></app-book-card>
   } @empty {
-    @if (books().length === 0) {
+    @if (loading()) {
+      <p class="empty" role="status">Načítavam knihy…</p>
+    } @else if (loadError()) {
+      <p class="error" role="alert">{{ loadError() }}</p>
+    } @else if (books().length === 0) {
       <p class="empty">V knižnici zatiaľ nie sú žiadne knihy.</p>
     } @else {
       <p class="empty">Nenašli sa žiadne knihy. Skús zmeniť hľadanie alebo filter.</p>

@@ -3,7 +3,11 @@
   Späť na zoznam kníh
 </a>
 
-@if (book(); as book) {
+@if (loading()) {
+  <p class="missing" role="status">Načítavam knihu…</p>
+} @else if (loadError()) {
+  <p class="error" role="alert">{{ loadError() }}</p>
+} @else if (book(); as book) {
   <mat-card
     class="book-page"
     [class.unavailable]="!book.available"

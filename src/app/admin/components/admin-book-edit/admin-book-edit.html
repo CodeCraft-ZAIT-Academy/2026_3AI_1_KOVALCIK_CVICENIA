@@ -1,4 +1,9 @@
-@if (!isEditMode()) {
+@if (loading()) {
+  <p class="missing" role="status">Načítavam knihy…</p>
+} @else if (loadError()) {
+  <p class="error" role="alert">{{ loadError() }}</p>
+  <a matButton routerLink="/admin">Späť na správu kníh</a>
+} @else if (!isEditMode()) {
   <h1>Nová kniha</h1>
   <app-book-form (saved)="save($event)" />
   <a matButton routerLink="/admin">Zrušiť</a>

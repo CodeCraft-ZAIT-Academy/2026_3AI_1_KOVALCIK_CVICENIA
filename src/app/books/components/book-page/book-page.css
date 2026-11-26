@@ -49,3 +49,10 @@ mat-card-subtitle {
   font-style: italic;
   color: #64748b;
 }
+
+.error {
+  margin-top: 2rem;
+  text-align: center;
+  color: #b91c1c;
+  font-weight: 500;
+}
